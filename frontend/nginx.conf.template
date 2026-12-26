@@ -1,0 +1,33 @@
+# Configuración de nginx para el SPA de React (imagen de producción en Railway).
+# El entrypoint oficial de nginx reemplaza ${PORT} desde el entorno
+# (templates/*.conf.template -> conf.d/*.conf).
+server {
+    listen ${PORT} default_server;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # Healthcheck barato para Railway
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # Fallback SPA: cualquier ruta que no sea un archivo real sirve index.html
+    # (React Router resuelve la ruta en el cliente)
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Assets de Vite llevan hash en el nombre: cache agresiva
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+}

@@ -1,0 +1,43 @@
+# Imagen de PRODUCCIÓN del backend (NestJS + Prisma) para Railway.
+# Railway la usa vía RAILWAY_DOCKERFILE_PATH=Dockerfile.prod; compose local
+# sigue usando ./Dockerfile (start:dev con watch).
+
+# ---------- Stage 1: build ----------
+FROM node:24-alpine AS build
+
+# Prisma necesita OpenSSL en alpine
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY prisma ./prisma
+RUN npx prisma generate
+
+COPY . .
+RUN npm run build
+
+# ---------- Stage 2: runtime ----------
+FROM node:24-alpine AS production
+
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Se conservan TODAS las dependencias (incluidas dev) a propósito: el arranque
+# usa `prisma migrate deploy` (CLI) y `prisma db seed` (script tsx), ambas
+# viven en devDependencies. La imagen queda algo más pesada a cambio de un
+# arranque reproducible, sin descargas de npx en runtime.
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/package.json ./package.json
+
+EXPOSE 8080
+
+# Migrar + idempotentizar el admin y arrancar. El seed es un upsert del
+# ADMIN_* de las variables, por eso es seguro correrlo en cada despliegue.
+CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed && node dist/main"]

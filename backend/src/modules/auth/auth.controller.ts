@@ -22,13 +22,14 @@ import { parseDurationToSeconds } from '../../common/utils/duration.js';
 import { Public } from '../../common/decorators/public.decorator.js';
 import type { AuthSession, PublicUser } from './auth.service.js';
 import { AuthService } from './auth.service.js';
+import {
+  REFRESH_COOKIE,
+  refreshCookieOptions,
+} from './auth-cookies.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard.js';
 import type { RefreshTokenUser } from './strategies/jwt-refresh.strategy.js';
-
-const REFRESH_COOKIE = 'refresh_token';
-const REFRESH_COOKIE_PATH = '/api/auth';
 
 interface SessionResponse {
   user: PublicUser;
@@ -94,7 +95,14 @@ export class AuthController {
     const cookies = (request as Request & { cookies?: Record<string, string> })
       .cookies;
     await this.authService.logout(cookies?.refresh_token);
-    response.clearCookie(REFRESH_COOKIE, { path: REFRESH_COOKIE_PATH });
+    // Borrar la cookie con los mismos atributos con los que fue creada
+    // (path y, en producción, secure/sameSite) para que el navegador la elimine.
+    const isProduction =
+      this.configService.get<string>('NODE_ENV') === 'production';
+    response.clearCookie(
+      REFRESH_COOKIE,
+      refreshCookieOptions(0, isProduction),
+    );
     return { message: 'Sesión cerrada' };
   }
 
@@ -121,12 +129,10 @@ export class AuthController {
     const isProduction =
       this.configService.get<string>('NODE_ENV') === 'production';
 
-    response.cookie(REFRESH_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: isProduction,
-      path: REFRESH_COOKIE_PATH,
-      maxAge,
-    });
+    response.cookie(
+      REFRESH_COOKIE,
+      token,
+      refreshCookieOptions(maxAge, isProduction),
+    );
   }
 }

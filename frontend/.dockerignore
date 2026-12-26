@@ -1,8 +1,9 @@
 node_modules
 dist
-coverage
+.vite
 .env
 .env.*
+coverage
 *.log
 .git
 .gitignore

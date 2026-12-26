@@ -1,0 +1,13 @@
+# Docs para el RAG del chatbot
+
+Acá van los archivos `.md` que se ingieren a la base vectorial (ChromaDB).
+
+- En local: `python scripts/ingest.py docs` (recursivo, acepta varios archivos).
+- En Railway: el Start Command del servicio `chatbot` re-ingesta `docs/` en cada
+  arranque sobre el volumen montado en `/app/data`.
+
+Si no hay ningún `.md` acá, la ingesta se saltea y el chatbot arranca igual
+(solo pierde las respuestas RAG; las tools hacia la API siguen funcionando).
+
+Subí tus documentos de referencia (reglas del sistema, guías, glosarios) y
+commitealos para que viajen en la imagen.

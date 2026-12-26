@@ -44,6 +44,14 @@ Adminer se levanta con el perfil `tools`:
 docker compose --profile tools up -d adminer
 ```
 
+## Despliegue en Railway
+
+El despliegue a producción (4 servicios: Postgres, backend, frontend y chatbot
+con Groq) está documentado en [`docs/deploy-railway.md`](docs/deploy-railway.md).
+Los Dockerfiles de producción son `backend/Dockerfile.prod`,
+`frontend/Dockerfile.prod` y `chatbot/Dockerfile`; el compose de este repo queda
+solo para desarrollo local.
+
 El administrador inicial se crea con `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME`
 del archivo `.env`. La plantilla trae valores de desarrollo: cambialos antes de
 usar el sistema fuera de un entorno local.
