@@ -29,6 +29,9 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      # El Dockerfile ahora termina en etapa production (la usa Railway);
+      # local seguimos usando la etapa development.
+      target: development
     restart: unless-stopped
     environment:
       NODE_ENV: ${NODE_ENV}
@@ -65,6 +68,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      # Production (nginx estático) es la etapa final para Railway;
+      # local usamos la etapa de build con el dev server de Vite.
+      target: build
     restart: unless-stopped
     environment:
       VITE_API_URL: ${VITE_API_URL}

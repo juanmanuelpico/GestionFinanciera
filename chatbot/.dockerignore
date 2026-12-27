@@ -1,8 +1,13 @@
 .venv/
+venv/
 __pycache__/
 *.pyc
+*.pyo
 .pytest_cache/
+.mypy_cache/
 data/
 .env
 tests/
 .git
+.gitignore
+Dockerfile
